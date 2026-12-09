@@ -1,0 +1,24 @@
+# Secrets (keep secrets.example.json tracked)
+secrets.json
+*.env
+.env.*
+
+# Generated media, caches, logs, and final videos
+output/
+
+# Python & uv local environment / caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.uv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

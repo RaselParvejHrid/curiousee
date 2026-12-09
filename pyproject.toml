@@ -1,0 +1,32 @@
+[project]
+name = "curiousee"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "spacy==3.8.16",
+    "addict",
+    "regex",
+    "num2words",
+    "phonemizer-fork",
+    "espeakng-loader",
+    "loguru",
+    "huggingface_hub",
+    "attr>=0.3.2",
+    "soundfile",
+    "numpy",
+    "torch",
+    "transformers",
+    "pillow>=13.0.0",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+genvid = "main:main"
+clean = "main:clean_output"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["main.py"]
