@@ -1066,6 +1066,42 @@ def _sanitize_error_message(message: str, account_id: str, api_token: str) -> st
     return redacted
 
 
+def _log_http_error_to_file(
+    response: requests.Response,
+    account_id: str,
+    api_token: str,
+) -> None:
+    """Write the complete HTTP error response to the configured error log only."""
+    logger = get_logger()
+    raw_headers = "\\n".join(
+        f"{key}: {value}" for key, value in response.headers.items()
+    )
+    raw_body = response.text or "<empty response body>"
+    details = (
+        "Cloudflare Workers AI HTTP error response\\n"
+        f"Status: HTTP {response.status_code} {response.reason or ''}\\n"
+        "Response headers:\\n"
+        f"{raw_headers or '<no response headers>'}\\n"
+        "Raw response body:\\n"
+        f"{raw_body}\\n"
+    )
+    details = _sanitize_error_message(details, account_id, api_token)
+
+    # Send this detailed record to FileHandler(s) only, keeping the terminal concise.
+    record = logger.makeRecord(
+        logger.name,
+        logging.ERROR,
+        __file__,
+        0,
+        details,
+        (),
+        None,
+    )
+    for handler in logger.handlers:
+        if isinstance(handler, logging.FileHandler) and record.levelno >= handler.level:
+            handler.handle(record)
+
+
 def get_image_fingerprint(segment: dict[str, str]) -> str:
     """Compute fingerprint for a segment's generated image."""
     return compute_fingerprint(
@@ -1158,6 +1194,9 @@ def generate_one_image(
 
     try:
         response = requests.post(url, headers=headers, json=payload, timeout=timeout_seconds)
+
+        if response.status_code >= 400:
+            _log_http_error_to_file(response, account_id, api_token)
 
         if response.status_code == 429:
             raise RuntimeError("Cloudflare Workers AI rate limit exceeded (HTTP 429).")
